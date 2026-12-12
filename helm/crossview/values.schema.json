@@ -327,7 +327,8 @@
       "type": "object",
       "properties": {
         "create": { "type": "boolean", "default": true },
-        "name": { "type": "string", "default": "crossview-sa" }
+        "name": { "type": "string", "default": "crossview-sa" },
+        "imagePullSecrets": { "type": "array", "items": { "type": "string" } }
       }
     },
     "rbac": {

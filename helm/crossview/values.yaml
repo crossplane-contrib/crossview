@@ -283,6 +283,7 @@ secrets:
 serviceAccount:
   create: true
   name: crossview-sa
+  imagePullSecrets: []
   annotations: {}
 
 # RBAC
