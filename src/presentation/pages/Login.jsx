@@ -175,13 +175,12 @@ export const Login = () => {
             >
               <Box
                 as="img"
-                src="/images/crossview-logo.svg"
+                src={`/images/logos/readme-logo-on-${colorMode}.png`}
                 alt="Crossview Logo"
                 w="100%"
                 h="100%"
                 objectFit="contain"
                 css={{
-                  filter: colorMode === 'dark' ? 'invert(1)' : 'none',
                   transition: 'transform 0.3s ease',
                   '&:hover': {
                     transform: 'scale(1.02)',
