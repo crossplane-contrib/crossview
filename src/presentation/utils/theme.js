@@ -111,6 +111,15 @@ export const colors = {
     coral: '#ff6f59',
   },
 
+  resourceHealth: {
+    green: { background: '#056f4e', text: '#ffffff' },
+    yellow: { background: '#f4c450', text: '#1f1b11' },
+    orange: { background: '#e88736', text: '#1f160d' },
+    red: { background: '#b92e40', text: '#ffffff' },
+    darkRed: { background: '#76202e', text: '#ffffff' },
+    unknown: { background: '#49586e', text: '#ffffff' },
+  },
+
   // Interactive element colors
   interactive: {
     light: {

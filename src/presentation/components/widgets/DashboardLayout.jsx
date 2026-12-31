@@ -157,14 +157,13 @@ export const DashboardGrid = ({ layout, onMove, onReorder, onResize, children })
               outlineOffset="4px" borderRadius="xl" opacity={dragging === id ? 0.55 : 1}
               onDragOver={event => dragOver(event, id)}
               onDrop={event => drop(event, id)}>
-              {cloneElement(content.get(id), { controls })}
-              <Button variant="ghost" size="xs" position="absolute" right={1.5} bottom={1.5}
+              {cloneElement(content.get(id), { controls, resizeControl: <Button variant="ghost" size="xs"
                 color={getTextColor(colorMode, 'secondary')} cursor="nwse-resize" touchAction="none"
                 aria-label={`Resize ${panel.label}`} title="Drag to resize. Left/Right changes width; Up/Down changes height. Enter fills the row."
                 onPointerDown={event => {
                   if (event.button !== 0) return;
                   event.preventDefault();
-                  const bounds = event.currentTarget.parentElement.getBoundingClientRect();
+                  const bounds = event.currentTarget.closest('[data-dashboard-panel]').getBoundingClientRect();
                   const grid = gridRef.current;
                   const styles = getComputedStyle(grid);
                   const columns = styles.gridTemplateColumns.split(' ').length;
@@ -200,12 +199,12 @@ export const DashboardGrid = ({ layout, onMove, onReorder, onResize, children })
                   if (event.key === 'Enter') next.span = 12;
                   if (event.key === 'Home') { next.span = panel.span; delete next.height; }
                   if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-                    const height = next.height || event.currentTarget.parentElement.getBoundingClientRect().height;
+                    const height = next.height || event.currentTarget.closest('[data-dashboard-panel]').getBoundingClientRect().height;
                     next.height = Math.max(260, Math.min(1600, Math.round(height + (event.key === 'ArrowUp' ? -40 : 40))));
                   }
                   onResize(id, next);
                   setAnnouncement(`${panel.label} size updated.`);
-                }}><FiMaximize2 /></Button>
+                }}><FiMaximize2 /></Button> })}
             </Box>
           );
         })}

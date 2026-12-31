@@ -1,7 +1,7 @@
 import { Box, Button, HStack, Skeleton, Text, VStack } from '@chakra-ui/react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FiArrowUpRight, FiRefreshCw, FiActivity, FiLayers, FiServer, FiPackage } from 'react-icons/fi';
+import { FiArrowLeft, FiArrowUpRight, FiRefreshCw, FiActivity, FiLayers, FiServer, FiPackage } from 'react-icons/fi';
 import PropTypes from 'prop-types';
 import { useAppContext } from '../providers/AppProvider.jsx';
 import { useDashboardOverview } from '../hooks/useDashboardOverview.js';
@@ -11,7 +11,8 @@ import { Container } from '../components/common/Container.jsx';
 import { DataTable } from '../components/common/DataTable.jsx';
 import { CreationChart, NamespaceChart, ReadinessChart } from '../components/widgets/DashboardCharts.jsx';
 import { DashboardGrid, DashboardPanelMenu } from '../components/widgets/DashboardLayout.jsx';
-import { buildDashboardSummary, getReadiness, resourceKey } from '../utils/dashboard.js';
+import { ResourceKindHealthGrid } from '../components/widgets/ResourceKindHealthGrid.jsx';
+import { buildCreationActivity, buildDashboardSummary, getReadiness, resourceKey } from '../utils/dashboard.js';
 import { DASHBOARD_PANELS } from '../utils/dashboardLayout.js';
 import { getAccentColor, getBackgroundColor, getStatusColor, getTextColor } from '../utils/theme.js';
 
@@ -26,22 +27,27 @@ const METRICS = [
   { key: 'providers', label: 'Providers', path: '/providers', icon: FiPackage },
 ];
 
-const Panel = ({ title, description, action, controls, children }) => (
-  <Container p={{ base: 4, md: 6 }} pb={8} borderRadius="xl" minW={0} minH={0} flex={1} overflow="auto">
-    <HStack justify="space-between" align="center" gap={2} mb={2}>
+const Panel = ({ title, description, action, controls, resizeControl, fillContent, children }) => (
+  <Container borderRadius="xl" minW={0} minH={0} flex={1} overflow="hidden" display="flex" flexDirection="column">
+    <Box p={{ base: 4, md: 6 }} pb={0} minH={0} flex={1} overflow="auto"
+      display={fillContent ? 'flex' : undefined} flexDirection={fillContent ? 'column' : undefined}>
+      <HStack justify="space-between" align="center" gap={2} mb={2}>
         <Text as="h2" fontWeight="semibold" fontSize="md">{title}</Text>
         {controls}
-    </HStack>
-    <Text fontSize="xs" color="inherit" opacity={0.7} mb={4}>{description}</Text>
-    {action && <HStack justify="end" mb={3}>{action}</HStack>}
-    {children}
+      </HStack>
+      {description && <Text fontSize="xs" color="inherit" opacity={0.7} mb={4}>{description}</Text>}
+      {action && <HStack justify="end" mb={3}>{action}</HStack>}
+      {children}
+    </Box>
+    <HStack justify="end" flexShrink={0} pt={4} px={1.5} pb={1.5}>{resizeControl}</HStack>
   </Container>
 );
 
 Panel.propTypes = {
   id: PropTypes.string.isRequired,
-  title: PropTypes.string.isRequired, description: PropTypes.string.isRequired,
-  action: PropTypes.node, controls: PropTypes.node, children: PropTypes.node.isRequired,
+  title: PropTypes.string.isRequired, description: PropTypes.string,
+  action: PropTypes.node, controls: PropTypes.node, resizeControl: PropTypes.node,
+  fillContent: PropTypes.bool, children: PropTypes.node.isRequired,
 };
 
 const Status = ({ resource }) => {
@@ -81,21 +87,29 @@ export const Dashboard = () => {
   const { data, loading, refreshing, error, refresh } = useDashboardOverview(kubernetesRepository, selectedContext);
   const dashboardLayout = useDashboardLayout();
   const [selectedResource, setSelectedResource] = useState(null);
+  const [selectedKindKey, setSelectedKindKey] = useState(null);
+  const [detailsInHealthGraph, setDetailsInHealthGraph] = useState(false);
   const [navigationHistory, setNavigationHistory] = useState([]);
   const [days, setDays] = useState(14);
-  const summary = useMemo(() => data ? buildDashboardSummary(data, days) : null, [data, days]);
+  const summary = useMemo(() => data ? buildDashboardSummary(data) : null, [data]);
+  const activity = useMemo(() => data ? buildCreationActivity(data, days) : [], [data, days]);
   const contextName = typeof selectedContext === 'string' ? selectedContext : selectedContext?.name;
   const muted = getTextColor(colorMode, 'secondary');
   const partial = Boolean(data?.errors.length);
+  const selectedKind = summary?.kindHealth.find(group => group.key === selectedKindKey);
 
   useEffect(() => {
     setSelectedResource(null);
+    setSelectedKindKey(null);
+    setDetailsInHealthGraph(false);
     setNavigationHistory([]);
   }, [location.pathname, contextName]);
 
-  const handleResourceClick = (resource) => {
+  const handleResourceClick = (resource, inHealthGraph = false) => {
     setNavigationHistory([]);
-    setSelectedResource(previous => previous && resourceKey(previous) === resourceKey(resource) ? null : resource);
+    setSelectedResource(previous => previous && detailsInHealthGraph === inHealthGraph
+      && resourceKey(previous) === resourceKey(resource) ? null : resource);
+    setDetailsInHealthGraph(inHealthGraph);
   };
   const handleClose = () => {
     setSelectedResource(null);
@@ -109,16 +123,18 @@ export const Dashboard = () => {
     setSelectedResource(navigationHistory[navigationHistory.length - 1]);
     setNavigationHistory(previous => previous.slice(0, -1));
   };
-  const attentionColumns = [
-    { header: 'Resource', accessor: 'name', minWidth: '180px' },
-    { header: 'Kind', accessor: 'kind', minWidth: '140px' },
+  const kindColumns = [
+    { header: 'Resource', accessor: 'name', minWidth: '180px', render: row =>
+      <Button variant="ghost" size="sm" onClick={event => {
+        event.stopPropagation();
+        handleResourceClick(row, true);
+      }}>{row.name}</Button> },
+    { header: 'Kind', accessor: 'kind' },
     { header: 'Namespace', accessor: 'namespace', render: row => row.namespace || 'Cluster-scoped' },
-    { header: 'Condition', accessor: 'conditions', minWidth: '220px', render: row => {
-      const condition = row.conditions.find(entry => entry.status === 'False' && ['Ready', 'Synced'].includes(entry.type));
-      return <Box><Text fontSize="sm">{condition?.reason || 'Not ready'}</Text>
-        <Text fontSize="xs" color={muted} maxW="340px" truncate title={condition?.message}>{condition?.message || 'Open resource details to investigate.'}</Text></Box>;
-    } },
+    { header: 'Health', render: row => <Status resource={row} /> },
   ];
+  const resourceDetails = selectedResource && <ResourceDetails resource={selectedResource} onClose={handleClose} onNavigate={handleNavigate}
+    onBack={navigationHistory.length ? handleBack : undefined} />;
 
   return (
     <Box pb={8} color={getTextColor(colorMode, 'primary')}>
@@ -191,19 +207,36 @@ export const Dashboard = () => {
         </Box>
         </Panel>
 
+          <Panel id="kindHealth" title="Health graph" fillContent>
+            {selectedKindKey === null ? (
+              <ResourceKindHealthGrid groups={summary.kindHealth} onSelect={key => {
+                if (detailsInHealthGraph) handleClose();
+                setSelectedKindKey(key);
+              }} />
+            ) : <>
+              <HStack justify="space-between" flexWrap="wrap" gap={2} mb={3}>
+                <Button variant="ghost" size="sm" onClick={() => {
+                  setSelectedKindKey(null);
+                  if (detailsInHealthGraph) handleClose();
+                }}><FiArrowLeft /> Health graph</Button>
+                <Text fontSize="sm" fontWeight="semibold">{selectedKind ? `${selectedKind.kind} · ${selectedKind.group}` : 'Resource type unavailable'}</Text>
+              </HStack>
+              {selectedKind ? <>
+                <Text fontSize="xs" color={muted} mb={3}>Resources in the loaded snapshot. Select a row to inspect its Crossplane resource.</Text>
+                <DataTable key={selectedKindKey} data={selectedKind.resources} columns={kindColumns}
+                  searchableFields={['name', 'namespace', 'kind']} itemsPerPage={5}
+                  onRowClick={row => handleResourceClick(row, true)} />
+                {detailsInHealthGraph && resourceDetails}
+              </> : <Text fontSize="sm">This resource type is no longer in the loaded snapshot.</Text>}
+            </>}
+          </Panel>
           <Panel id="readiness" title="Resource readiness" description="Ready and Synced conditions across loaded XRs, claims, and managed resources.">
             <ReadinessChart health={summary.health} />
           </Panel>
           <Panel id="creation" title="Resource creation" description="Surviving resources by creation date (UTC), not historical health or an audit log."
             action={<HStack gap={1}>{[7, 14, 30].map(period => <Button key={period} size="xs"
               variant={days === period ? 'solid' : 'ghost'} aria-pressed={days === period} onClick={() => setDays(period)}>{period}d</Button>)}</HStack>}>
-            <CreationChart activity={summary.activity} />
-          </Panel>
-          <Panel id="attention" title={`Needs attention (${summary.attention.length.toLocaleString()})`} description="Resources reporting Ready=False or Synced=False. Select a row to investigate.">
-            {summary.attention.length ? <DataTable data={summary.attention} columns={attentionColumns}
-              searchableFields={['name', 'kind', 'namespace']} itemsPerPage={5} onRowClick={handleResourceClick} />
-              : <Box py={8}><Text fontWeight="medium">{partial ? 'No failures found in the loaded resources.' : 'No resources reporting readiness failures.'}</Text>
-                <Text fontSize="sm" color={muted} mt={2}>{summary.health.unknown ? `${summary.health.unknown} resources have unknown readiness.` : 'Unknown or missing conditions are not counted as healthy.'}</Text></Box>}
+            <CreationChart activity={activity} />
           </Panel>
           <Panel id="namespaces" title="Namespace distribution" description="Top namespaces by loaded resource count, segmented by readiness.">
             <NamespaceChart namespaces={summary.namespaces} />
@@ -237,8 +270,7 @@ export const Dashboard = () => {
           </Panel>
         </DashboardGrid>
       </>}
-      {selectedResource && <ResourceDetails resource={selectedResource} onClose={handleClose} onNavigate={handleNavigate}
-        onBack={navigationHistory.length ? handleBack : undefined} />}
+      {!detailsInHealthGraph && resourceDetails}
     </Box>
   );
 };
