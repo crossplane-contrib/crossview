@@ -5,16 +5,32 @@
 ### 📊 Dashboard
 - **Overview Metrics** - Quick view of resource counts and health status
 - **Health Monitoring** - Real-time status of Crossplane resources
+- **Health Graph** - A color-coded grid groups XRs, claims, and managed resources by API group and kind
 - **Widget-Based Layout** - Customizable dashboard widgets
 - **Resource Counts** - Track Claims, XRDs, Compositions, and Providers
 
-The managed resource count requests `/api/managed?limit=1` and uses `totalCount`,
-avoiding transfer of the entire managed resource list just to count it.
-Dashboard health, namespace distribution, recent activity, recent composite
-resources, and the claims count share a single composite/claim load per context.
-Health and namespace totals use the full dataset, not the recent-resource
-preview limits. Each shared dataset loads independently; switching contexts
-clears the previous data and ignores outstanding responses from the old context.
+Dashboard panels share one paginated snapshot of the loaded resources per
+context; the health graph makes no separate request. A browser cache reuses
+fresh snapshots for 60 seconds when revisiting a context. The server also
+caches managed resources per context for five minutes by default. Refresh
+reloads the dashboard snapshot but can still use the server's managed-resource
+cache. The Graph page has a separate browser snapshot and can reuse the same
+server managed-resource cache. Switching contexts clears the previous view and
+ignores outstanding responses from the old context.
+
+The resource-kind grid uses the percentage of resources with known health that
+are not ready: green for 0%, yellow for up to 25%, orange for up to 50%, red
+for up to 75%, and dark red above 75%. Unknown health is counted separately and
+excluded from the percentage; a kind with no failures and any unknown health
+is gray. Box area is proportional to the number of resources; hover or focus a
+box to see the kind and healthy, unhealthy, unknown, and total counts. The
+box can also be selected to browse and search its resources in the loaded
+snapshot; select a resource row to open its details. The grid excludes
+definitions and activation policies. Partial snapshots include
+only successfully loaded resources.
+For provider-kubernetes Objects, the grid groups by the kind and API group of
+the managed manifest (for example, Deployment or Service) and reports the
+Object's Crossplane readiness, not the underlying workload's pod health.
 
 ### 🔍 Resource Management
 - **Advanced Search** - Search across all resource types and namespaces

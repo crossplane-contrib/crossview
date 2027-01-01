@@ -214,14 +214,14 @@ jobs:
         if: github.event.inputs.update_github_pages == 'true'
         run: |
           mkdir -p gh-pages/charts
-          mkdir -p gh-pages/images
+          mkdir -p gh-pages/images/logos
 
       - name: Copy new chart package and logo
         if: github.event.inputs.update_github_pages == 'true'
         run: |
           cp charts/*.tgz gh-pages/charts/
-          cp public/images/crossview-logo.svg gh-pages/images/crossview-logo.svg
-          cp public/images/helm-logo.svg gh-pages/images/helm-logo.svg
+          cp public/images/logos/logo-black.png gh-pages/images/logos/
+          cp public/images/logos/helm-logo-on-light.png gh-pages/images/logos/
 
       - name: Update Helm repository index
         if: github.event.inputs.update_github_pages == 'true'
@@ -280,6 +280,7 @@ jobs:
               .logo {
                 width: 150px;
                 height: 150px;
+                object-fit: contain;
                 margin-bottom: 28px;
                 opacity: 0.9;
               }
@@ -356,7 +357,7 @@ jobs:
           <body>
             <div class="container">
               <header>
-                <img src="images/crossview-logo.svg" alt="Crossview" class="logo">
+                <img src="images/logos/logo-black.png" alt="Crossview" class="logo">
                 <h1>Crossview Helm Charts</h1>
                 <p class="tagline">Official Helm repository for Crossview – Crossplane visualization platform</p>
               </header>

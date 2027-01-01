@@ -1,5 +1,8 @@
 <div align="center">
-  <img src="public/images/readme-logo.png" alt="Crossview Logo" width="200"/>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/images/logos/readme-logo-on-dark.png">
+    <img src="public/images/logos/readme-logo-on-light.png" alt="Crossview Logo" width="200"/>
+  </picture>
   
 # Crossview - Crossplane Dashboard
   

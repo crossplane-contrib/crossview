@@ -4,7 +4,7 @@ description: A Helm chart for Crossview - Crossplane resource visualization and 
 type: application
 version: 4.8.0-rc.1
 appVersion: "v4.8.0-rc.1"
-icon: https://crossplane-contrib.github.io/crossview/images/helm-logo.svg
+icon: https://crossplane-contrib.github.io/crossview/images/logos/helm-logo-on-light.png
 keywords:
   - kubernetes
   - crossplane

@@ -275,11 +275,10 @@ export const Sidebar = ({ onToggle, onResize, initialCollapsed = false, transiti
             {!isCollapsed && (
               <HStack spacing={3} align="center" flex={1}>
                 <Image 
-                  src="/images/cross-view-logo-sidebar.svg" 
+                  src={`/images/logos/logo-${colorMode === 'dark' ? 'white' : 'black'}.png`}
                   alt="Crossview Logo" 
                   h="32px"
                   w="auto"
-                  _dark={{ filter: 'brightness(0) invert(1)' }}
                 />
                 <Text fontSize="xl" fontWeight="bold" color={getTextColor(colorMode, 'inverse')} _dark={{ color: getTextColor('dark', 'inverse') }}>
                 Crossview

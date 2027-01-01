@@ -1,9 +1,9 @@
 export const DASHBOARD_LAYOUT_KEY = 'crossview.enterprise.dashboard.layout';
 export const DASHBOARD_PANELS = [
   { id: 'metrics', label: 'Overview metrics', span: 12 },
+  { id: 'kindHealth', label: 'Health graph', span: 12 },
   { id: 'readiness', label: 'Resource readiness', span: 6 },
   { id: 'creation', label: 'Resource creation', span: 6 },
-  { id: 'attention', label: 'Needs attention', span: 6 },
   { id: 'namespaces', label: 'Namespace distribution', span: 6 },
   { id: 'packages', label: 'Package health', span: 6 },
   { id: 'compositions', label: 'Composition usage', span: 6 },
