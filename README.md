@@ -12,7 +12,7 @@
   <a href="https://join.slack.com/t/crossviewtalk/shared_invite/zt-3px5umxyo-G_tgt_3Eyt84nE1c1ykNTw">
     <img src="public/images/slack-badge.svg" width="250" height="40" alt="Join Crossview on Slack"/>
   </a>
-  <a href="https://coidea.co/ideas/7cd0876d-92cf-48e7-9db4-d9462ee1e74b/crossview-headlamp-plugin">
+  <a href="https://coidea.co/topics/crossview">
     <img src="public/images/coidea-badge.svg" width="250" height="40" alt="Join Crossview on Coidea"/>
   </a>
   

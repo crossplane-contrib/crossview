@@ -105,6 +105,7 @@ Limitations:
 
 ### 🎨 User Experience
 - **Modern UI** - Built with React and Chakra UI
+- **Grouped Navigation** - Sidebar sections organize overview, configuration, resources, and system pages
 - **Responsive Design** - Works on desktop and tablet
 - **Dark Mode** - Theme customization
 - **Fast Navigation** - Optimized for large resource sets

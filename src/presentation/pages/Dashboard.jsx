@@ -161,7 +161,8 @@ export const Dashboard = () => {
         <DashboardGrid layout={dashboardLayout.layout} onMove={dashboardLayout.move}
           onReorder={dashboardLayout.reorder} onResize={dashboardLayout.resize}>
           {DASHBOARD_PANELS.map(panel => (
-            <Panel key={panel.id} id={panel.id} title={panel.label} description="Loading snapshot...">
+            <Panel key={panel.id} id={panel.id} title={panel.label}
+              description={panel.id === 'kindHealth' ? undefined : 'Loading snapshot...'} fillContent={panel.id === 'kindHealth'}>
               {panel.id === 'metrics' ? (
                 <Box display="grid" gridTemplateColumns={{ base: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))', '2xl': 'repeat(6, minmax(0, 1fr))' }} gap={4}>
                   {METRICS.map(metric => <Container key={metric.key} p={4} borderRadius="xl">
@@ -169,6 +170,18 @@ export const Dashboard = () => {
                     <Skeleton h={9} w="60%" mb={2} />
                     <Text fontSize="xs" color={muted}>{metric.label}</Text>
                   </Container>)}
+                </Box>
+              ) : panel.id === 'kindHealth' ? (
+                <Box display="grid" flex={1} minH="300px" w="100%" gap="2px" aria-hidden="true"
+                  gridTemplateColumns="2fr 1fr 1.5fr 1fr" gridTemplateRows="repeat(3, minmax(0, 1fr))">
+                  <Skeleton gridColumn="1" gridRow="1 / 3" borderRadius="sm" />
+                  <Skeleton gridColumn="2 / 4" gridRow="1" borderRadius="sm" />
+                  <Skeleton gridColumn="4" gridRow="1" borderRadius="sm" />
+                  <Skeleton gridColumn="2" gridRow="2 / 4" borderRadius="sm" />
+                  <Skeleton gridColumn="3" gridRow="2" borderRadius="sm" />
+                  <Skeleton gridColumn="4" gridRow="2" borderRadius="sm" />
+                  <Skeleton gridColumn="1" gridRow="3" borderRadius="sm" />
+                  <Skeleton gridColumn="3 / 5" gridRow="3" borderRadius="sm" />
                 </Box>
               ) : <VStack align="stretch" gap={4} minH="220px" aria-hidden="true">
                 <Skeleton h={panel.id === 'readiness' || panel.id === 'creation' ? '150px' : 8} />

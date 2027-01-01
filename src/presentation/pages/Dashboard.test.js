@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 
 const require = createRequire(import.meta.url);
 
-test('health graph opens the selected group and accepts row and keyboard-button selection', async () => {
+test('health graph shows a grid while loading and supports resource selection', async () => {
   const resource = {
     apiVersion: 'example.org/v1', kind: 'Bucket', name: 'bucket', namespace: 'team',
     conditions: [{ type: 'Ready', status: 'True' }], spec: {},
@@ -16,6 +16,7 @@ test('health graph opens the selected group and accepts row and keyboard-button 
   };
   const slots = [];
   let cursor = 0;
+  let loading = false;
   const noop = () => null;
   const component = () => () => null;
   const mocks = {
@@ -28,7 +29,7 @@ test('health graph opens the selected group and accepts row and keyboard-button 
     },
     useMemo: fn => fn(), useEffect: noop, useLocation: () => ({ pathname: '/' }), Link: noop,
     useAppContext: () => ({ kubernetesRepository: {}, selectedContext: 'cluster', colorMode: 'light' }),
-    useDashboardOverview: () => ({ data, loading: false, refreshing: false, error: null, refresh: noop }),
+    useDashboardOverview: () => ({ data: loading ? null : data, loading, refreshing: false, error: null, refresh: noop }),
     useDashboardLayout: () => ({ layout: {}, move: noop, reorder: noop, resize: noop }),
     ResourceDetails: component(), Container: component(), DataTable: component(), CreationChart: component(),
     NamespaceChart: component(), ReadinessChart: component(), DashboardGrid: component(), DashboardPanelMenu: component(),
@@ -102,4 +103,11 @@ test('health graph opens the selected group and accepts row and keyboard-button 
   assert.equal(stopped, true);
   panel = renderPanel();
   assert.equal(find(panel, element => element.type === mocks.ResourceDetails), null);
+
+  loading = true;
+  panel = renderPanel();
+  const skeletonGrid = find(panel, element => element.props?.display === 'grid' && element.props['aria-hidden']);
+  assert.ok(skeletonGrid);
+  assert.equal(skeletonGrid.props.children.length, 8);
+  assert.equal(skeletonGrid.props.flex, 1);
 });
