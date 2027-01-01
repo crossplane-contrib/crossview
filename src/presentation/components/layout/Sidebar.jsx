@@ -154,45 +154,52 @@ export const Sidebar = ({ onToggle, onResize, initialCollapsed = false, transiti
     };
   }, [selectedContext, kubernetesRepository]);
 
-  const menuItems = useMemo(() => ([
-    { id: 'dashboard', label: 'Dashboard', icon: FiLayout, path: '/' },
-    { id: 'graph', label: 'Graph', icon: FiShare2, path: '/graph', tooltip: 'Browse related resources in columns' },
-    // Core Crossplane Resources (building blocks)
-    { id: 'providers', label: 'Providers', icon: FiPackage, path: '/providers', tooltip: 'Crossplane providers that extend Kubernetes capabilities' },
-    { id: 'functions', label: 'Functions', icon: FiCode, path: '/functions', tooltip: 'Crossplane Functions - composable building blocks for Compositions' },
-    { id: 'xrds', label: 'XRDs', icon: FiBook, path: '/xrds', tooltip: 'Composite Resource Definitions - define custom resource types' },
-    { id: 'compositions', label: 'Compositions', icon: FiLayers, path: '/compositions', tooltip: 'Templates that define how to compose resources' },
-    { id: 'mrds', label: 'MRDs', icon: FiLayers, path: '/mrds', tooltip: 'Managed Resource Definitions - available managed resource types from providers' },
-    { id: 'mraps', label: 'MRAPs', icon: FiShield, path: '/mraps', tooltip: 'Managed Resource Activation Policies - control managed resource activation' },
-    // Crossplane Instances (created resources)
-    {
-      id: 'composite-resources',
-      label: 'Composite Resources',
-      icon: FiBox,
-      path: '/composite-resources',
-      tooltip: 'Composite Resources (XRs) - instances created from Compositions',
-      hasSubMenu: true,
-      getSubMenuItems: () => compositeResourceKinds.map(kind => ({
-        id: `composite-resource-${kind.toLowerCase()}`,
-        label: kind,
-        path: `/composite-resources/${kind}`
-      }))
-    },
-    { id: 'claims', label: 'Claims', icon: FiFileText, path: '/claims', tooltip: 'User-facing abstractions that create Composite Resources' },
-    { id: 'managed-resources', label: 'Managed Resources', icon: FiServer, path: '/managed-resources', tooltip: 'Kubernetes resources created and managed by Crossplane (Deployments, Services, etc.)' },
-    {
-      id: 'settings',
-      label: 'Settings',
-      icon: FiSettings,
-      path: '/settings',
-      hasSubMenu: true,
-      subMenuItems: [
-        { id: 'settings-appearance', label: 'Appearance', icon: FiSliders, path: '/settings/appearance' },
-        ...(authMode === 'session' ? [{ id: 'settings-users', label: 'User Management', icon: FiUsers, path: '/settings/user-management' }] : []),
-        ...(isInClusterMode ? [] : [{ id: 'settings-contexts', label: 'Contexts', icon: FiDatabase, path: '/settings/context-management' }]),
-      ]
-    },
+  const menuSections = useMemo(() => ([
+    { id: 'overview', label: 'Overview', items: [
+      { id: 'dashboard', label: 'Dashboard', icon: FiLayout, path: '/' },
+      { id: 'graph', label: 'Graph', icon: FiShare2, path: '/graph', tooltip: 'Browse related resources in columns' },
+    ] },
+    { id: 'configuration', label: 'Configuration', items: [
+      { id: 'providers', label: 'Providers', icon: FiPackage, path: '/providers', tooltip: 'Crossplane providers that extend Kubernetes capabilities' },
+      { id: 'functions', label: 'Functions', icon: FiCode, path: '/functions', tooltip: 'Crossplane Functions - composable building blocks for Compositions' },
+      { id: 'xrds', label: 'XRDs', icon: FiBook, path: '/xrds', tooltip: 'Composite Resource Definitions - define custom resource types' },
+      { id: 'compositions', label: 'Compositions', icon: FiLayers, path: '/compositions', tooltip: 'Templates that define how to compose resources' },
+      { id: 'mrds', label: 'MRDs', icon: FiLayers, path: '/mrds', tooltip: 'Managed Resource Definitions - available managed resource types from providers' },
+      { id: 'mraps', label: 'MRAPs', icon: FiShield, path: '/mraps', tooltip: 'Managed Resource Activation Policies - control managed resource activation' },
+    ] },
+    { id: 'resources', label: 'Resources', items: [
+      {
+        id: 'composite-resources',
+        label: 'Composite Resources',
+        icon: FiBox,
+        path: '/composite-resources',
+        tooltip: 'Composite Resources (XRs) - instances created from Compositions',
+        hasSubMenu: true,
+        getSubMenuItems: () => compositeResourceKinds.map(kind => ({
+          id: `composite-resource-${kind.toLowerCase()}`,
+          label: kind,
+          path: `/composite-resources/${kind}`
+        }))
+      },
+      { id: 'claims', label: 'Claims', icon: FiFileText, path: '/claims', tooltip: 'User-facing abstractions that create Composite Resources' },
+      { id: 'managed-resources', label: 'Managed Resources', icon: FiServer, path: '/managed-resources', tooltip: 'Kubernetes resources created and managed by Crossplane (Deployments, Services, etc.)' },
+    ] },
+    { id: 'system', label: 'System', items: [
+      {
+        id: 'settings',
+        label: 'Settings',
+        icon: FiSettings,
+        path: '/settings',
+        hasSubMenu: true,
+        subMenuItems: [
+          { id: 'settings-appearance', label: 'Appearance', icon: FiSliders, path: '/settings/appearance' },
+          ...(authMode === 'session' ? [{ id: 'settings-users', label: 'User Management', icon: FiUsers, path: '/settings/user-management' }] : []),
+          ...(isInClusterMode ? [] : [{ id: 'settings-contexts', label: 'Contexts', icon: FiDatabase, path: '/settings/context-management' }]),
+        ]
+      },
+    ] },
   ]), [authMode, compositeResourceKinds, isInClusterMode]);
+  const menuItems = useMemo(() => menuSections.flatMap(section => section.items), [menuSections]);
 
   // Auto-expand menu if a sub-menu item is active
   useEffect(() => {
@@ -355,158 +362,169 @@ export const Sidebar = ({ onToggle, onResize, initialCollapsed = false, transiti
         <Box flex={1} overflowY="auto" p={2}>
           {!isCollapsed && (
             <VStack spacing={1} align="stretch">
-              <Text fontSize="xs" fontWeight="semibold" color={getTextColor(colorMode, 'tertiary')} px={3} py={2}>
-                MENU
-              </Text>
-              {menuItems.map((item) => {
-                const Icon = item.icon;
-                const subMenuItems = item.getSubMenuItems ? item.getSubMenuItems() : (item.subMenuItems || []);
-                const isActive = location.pathname === item.path || (item.hasSubMenu && subMenuItems.some(sub => location.pathname === sub.path || location.pathname.startsWith(sub.path + '/')));
-                const isExpanded = expandedMenus[item.id] || false;
-                const hasSubMenu = item.hasSubMenu && subMenuItems && subMenuItems.length > 0;
-                const shouldHideSubMenu = selectedContextError && hasSubMenu;
-                
-                return (
-                  <Box key={item.id}>
-                    <Box
-                      as="button"
-                      w="100%"
-                      px={3}
-                      py={2}
-                      borderRadius="md"
-                      textAlign="left"
-                      bg={isActive ? getSidebarColor(colorMode, 'activeBg') : 'transparent'}
-                      _dark={{ bg: isActive ? getBackgroundColor('dark', 'secondary') : 'transparent' }}
-                      _hover={{ bg: isActive ? getSidebarColor(colorMode, 'hoverBg') : getBackgroundColor(colorMode, 'secondary'), _dark: { bg: isActive ? getBackgroundColor('dark', 'secondary') : getBackgroundColor('dark', 'secondary') } }}
-                      onClick={() => {
-                        if (hasSubMenu) {
-                          toggleMenu(item.id);
-                        } else {
-                          navigate(item.path);
-                        }
-                      }}
-                      transition="all 0.2s"
-                      display="flex"
-                      alignItems="center"
-                      justifyContent="space-between"
-                    >
-                      <HStack spacing={3}>
-                        <Icon 
-                          size={18} 
-                          style={{ 
-                            color: isActive 
-                              ? (colorMode === 'dark' ? colors.sidebar.dark.activeText : colors.sidebar.light.activeText)
-                              : (colorMode === 'dark' ? colors.sidebar.dark.inactiveText : colors.sidebar.light.inactiveText)
-                          }} 
-                        />
-                        <Text
-                          fontSize="sm"
-                          fontWeight={isActive ? 'semibold' : 'normal'}
-                          color={isActive ? getAccentColor('blue', 'darker') : getTextColor(colorMode, 'primary')}
-                          _dark={{ color: isActive ? getSidebarColor('dark', 'activeText') : getTextColor('dark', 'primary') }}
+              {menuSections.map(section => (
+                <Box as="section" aria-label={section.label} key={section.id}>
+                  <Text as="h2" fontSize="xs" fontWeight="semibold" color={getTextColor(colorMode, 'tertiary')}
+                    textTransform="uppercase" letterSpacing="0.05em" px={3} pt={3} pb={1}>
+                    {section.label}
+                  </Text>
+                  {section.items.map((item) => {
+                    const Icon = item.icon;
+                    const subMenuItems = item.getSubMenuItems ? item.getSubMenuItems() : (item.subMenuItems || []);
+                    const isActive = location.pathname === item.path || (item.hasSubMenu && subMenuItems.some(sub => location.pathname === sub.path || location.pathname.startsWith(sub.path + '/')));
+                    const isExpanded = expandedMenus[item.id] || false;
+                    const hasSubMenu = item.hasSubMenu && subMenuItems && subMenuItems.length > 0;
+                    const shouldHideSubMenu = selectedContextError && hasSubMenu;
+
+                    return (
+                      <Box key={item.id}>
+                        <Box
+                          as="button"
+                          w="100%"
+                          px={3}
+                          py={2}
+                          borderRadius="md"
+                          textAlign="left"
+                          bg={isActive ? getSidebarColor(colorMode, 'activeBg') : 'transparent'}
+                          _dark={{ bg: isActive ? getBackgroundColor('dark', 'secondary') : 'transparent' }}
+                          _hover={{ bg: isActive ? getSidebarColor(colorMode, 'hoverBg') : getBackgroundColor(colorMode, 'secondary'), _dark: { bg: isActive ? getBackgroundColor('dark', 'secondary') : getBackgroundColor('dark', 'secondary') } }}
+                          onClick={() => {
+                            if (hasSubMenu) {
+                              toggleMenu(item.id);
+                            } else {
+                              navigate(item.path);
+                            }
+                          }}
+                          transition="all 0.2s"
+                          display="flex"
+                          alignItems="center"
+                          justifyContent="space-between"
                         >
-                          {item.label}
-                        </Text>
-                      </HStack>
-                      {hasSubMenu && !shouldHideSubMenu && (
-                        isExpanded ? <FiChevronUp size={16} /> : <FiChevronDown size={16} />
-                      )}
-                    </Box>
-                    {hasSubMenu && isExpanded && !shouldHideSubMenu && (
-                      <VStack spacing={0} align="stretch" pl={8} mt={1}>
-                        {item.id === 'composite-resources' && loadingCompositeKinds ? (
-                          <Box px={3} py={2} display="flex" alignItems="center" gap={2}>
-                            <Box
-                              w="12px"
-                              h="12px"
-                              border="2px solid"
-                              borderColor={getBorderColor(colorMode, 'gray')}
-                              borderTopColor={getAccentColor('blue', 'primary')}
-                              borderRadius="50%"
+                          <HStack spacing={3}>
+                            <Icon
+                              size={18}
                               style={{
-                                animation: 'spin 1s linear infinite',
+                                color: isActive
+                                  ? (colorMode === 'dark' ? colors.sidebar.dark.activeText : colors.sidebar.light.activeText)
+                                  : (colorMode === 'dark' ? colors.sidebar.dark.inactiveText : colors.sidebar.light.inactiveText)
                               }}
                             />
-                            <Text fontSize="xs" color={getTextColor(colorMode, 'tertiary')} _dark={{ color: getTextColor('dark', 'tertiary') }}>
-                              Loading...
+                            <Text
+                              fontSize="sm"
+                              fontWeight={isActive ? 'semibold' : 'normal'}
+                              color={isActive ? getAccentColor('blue', 'darker') : getTextColor(colorMode, 'primary')}
+                              _dark={{ color: isActive ? getSidebarColor('dark', 'activeText') : getTextColor('dark', 'primary') }}
+                            >
+                              {item.label}
                             </Text>
-                          </Box>
-                        ) : subMenuItems.length === 0 ? (
-                          <Box px={3} py={2}>
-                            <Text fontSize="xs" color={getTextColor(colorMode, 'tertiary')} _dark={{ color: getTextColor('dark', 'tertiary') }}>
-                              No items
-                            </Text>
-                          </Box>
-                        ) : (
-                          subMenuItems.map((subItem) => {
-                            const isSubActive = location.pathname === subItem.path || location.pathname.startsWith(subItem.path + '/');
-                            return (
-                              <Box
-                                key={subItem.id}
-                                as="button"
-                                w="100%"
-                                px={3}
-                                py={2}
-                                borderRadius="md"
-                                textAlign="left"
-                                bg={isSubActive ? colors.sidebar.light.activeBg : 'transparent'}
-                                _dark={{ bg: isSubActive ? 'gray.800' : 'transparent' }}
-                                _hover={{ bg: isSubActive ? colors.sidebar.light.hoverBg : 'gray.100', _dark: { bg: isSubActive ? 'gray.800' : 'gray.800' } }}
-                                onClick={() => navigate(subItem.path)}
-                                transition="all 0.2s"
-                              >
-                                <Text
-                                  fontSize="sm"
-                                  fontWeight={isSubActive ? 'semibold' : 'normal'}
-                                  color={isSubActive ? getAccentColor('blue', 'darker') : getTextColor(colorMode, 'secondary')}
-                                  _dark={{ color: isSubActive ? getSidebarColor('dark', 'activeText') : getTextColor('dark', 'tertiary') }}
-                                >
-                                  {subItem.label}
+                          </HStack>
+                          {hasSubMenu && !shouldHideSubMenu && (
+                            isExpanded ? <FiChevronUp size={16} /> : <FiChevronDown size={16} />
+                          )}
+                        </Box>
+                        {hasSubMenu && isExpanded && !shouldHideSubMenu && (
+                          <VStack spacing={0} align="stretch" pl={8} mt={1}>
+                            {item.id === 'composite-resources' && loadingCompositeKinds ? (
+                              <Box px={3} py={2} display="flex" alignItems="center" gap={2}>
+                                <Box
+                                  w="12px"
+                                  h="12px"
+                                  border="2px solid"
+                                  borderColor={getBorderColor(colorMode, 'gray')}
+                                  borderTopColor={getAccentColor('blue', 'primary')}
+                                  borderRadius="50%"
+                                  style={{
+                                    animation: 'spin 1s linear infinite',
+                                  }}
+                                />
+                                <Text fontSize="xs" color={getTextColor(colorMode, 'tertiary')} _dark={{ color: getTextColor('dark', 'tertiary') }}>
+                                  Loading...
                                 </Text>
                               </Box>
-                            );
-                          })
+                            ) : subMenuItems.length === 0 ? (
+                              <Box px={3} py={2}>
+                                <Text fontSize="xs" color={getTextColor(colorMode, 'tertiary')} _dark={{ color: getTextColor('dark', 'tertiary') }}>
+                                  No items
+                                </Text>
+                              </Box>
+                            ) : (
+                              subMenuItems.map((subItem) => {
+                                const isSubActive = location.pathname === subItem.path || location.pathname.startsWith(subItem.path + '/');
+                                return (
+                                  <Box
+                                    key={subItem.id}
+                                    as="button"
+                                    w="100%"
+                                    px={3}
+                                    py={2}
+                                    borderRadius="md"
+                                    textAlign="left"
+                                    bg={isSubActive ? colors.sidebar.light.activeBg : 'transparent'}
+                                    _dark={{ bg: isSubActive ? 'gray.800' : 'transparent' }}
+                                    _hover={{ bg: isSubActive ? colors.sidebar.light.hoverBg : 'gray.100', _dark: { bg: isSubActive ? 'gray.800' : 'gray.800' } }}
+                                    onClick={() => navigate(subItem.path)}
+                                    transition="all 0.2s"
+                                  >
+                                    <Text
+                                      fontSize="sm"
+                                      fontWeight={isSubActive ? 'semibold' : 'normal'}
+                                      color={isSubActive ? getAccentColor('blue', 'darker') : getTextColor(colorMode, 'secondary')}
+                                      _dark={{ color: isSubActive ? getSidebarColor('dark', 'activeText') : getTextColor('dark', 'tertiary') }}
+                                    >
+                                      {subItem.label}
+                                    </Text>
+                                  </Box>
+                                );
+                              })
+                            )}
+                          </VStack>
                         )}
-                      </VStack>
-                    )}
-                  </Box>
-                );
-              })}
+                      </Box>
+                    );
+                  })}
+                </Box>
+              ))}
             </VStack>
           )}
           {isCollapsed && (
             <VStack spacing={2} align="center" pt={2}>
-              {menuItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = location.pathname === item.path;
-                return (
-                  <Box
-                    key={item.id}
-                    as="button"
-                    onClick={() => navigate(item.path)}
-                    w="44px"
-                    h="44px"
-                    borderRadius="md"
-                    display="flex"
-                    alignItems="center"
-                    justifyContent="center"
-                    bg={isActive ? getSidebarColor(colorMode, 'hoverBg') : 'transparent'}
-                    _dark={{ bg: isActive ? getBackgroundColor('dark', 'secondary') : 'transparent' }}
-                    _hover={{ bg: isActive ? getAccentColor('blue', 'light') : getBackgroundColor(colorMode, 'secondary'), _dark: { bg: isActive ? getBackgroundColor('dark', 'secondary') : getBackgroundColor('dark', 'tertiary') } }}
-                    aria-label={item.label}
-                    transition="all 0.2s"
-                  >
-                    <Icon 
-                      size={20} 
-                      style={{ 
-                        color: isActive 
-                          ? (colorMode === 'dark' ? colors.sidebar.dark.activeText : colors.sidebar.light.activeText)
-                          : (colorMode === 'dark' ? colors.sidebar.dark.inactiveText : colors.sidebar.light.inactiveText)
-                      }} 
-                    />
-                  </Box>
-                );
-              })}
+              {menuSections.map((section, index) => (
+                <Box as="section" aria-label={section.label} key={section.id}>
+                  {index > 0 && <Box h="1px" mx={2} my={2} bg={getBorderColor(colorMode, 'default')} aria-hidden="true" />}
+                  {section.items.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = location.pathname === item.path;
+                    return (
+                      <Box
+                        key={item.id}
+                        as="button"
+                        onClick={() => navigate(item.path)}
+                        w="44px"
+                        h="44px"
+                        borderRadius="md"
+                        display="flex"
+                        alignItems="center"
+                        justifyContent="center"
+                        bg={isActive ? getSidebarColor(colorMode, 'hoverBg') : 'transparent'}
+                        _dark={{ bg: isActive ? getBackgroundColor('dark', 'secondary') : 'transparent' }}
+                        _hover={{ bg: isActive ? getAccentColor('blue', 'light') : getBackgroundColor(colorMode, 'secondary'), _dark: { bg: isActive ? getBackgroundColor('dark', 'secondary') : getBackgroundColor('dark', 'tertiary') } }}
+                        aria-label={item.label}
+                        title={item.label}
+                        transition="all 0.2s"
+                      >
+                        <Icon
+                          size={20}
+                          style={{
+                            color: isActive
+                              ? (colorMode === 'dark' ? colors.sidebar.dark.activeText : colors.sidebar.light.activeText)
+                              : (colorMode === 'dark' ? colors.sidebar.dark.inactiveText : colors.sidebar.light.inactiveText)
+                          }}
+                        />
+                      </Box>
+                    );
+                  })}
+                </Box>
+              ))}
             </VStack>
           )}
         </Box>
