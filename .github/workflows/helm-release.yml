@@ -22,6 +22,10 @@ permissions:
   contents: write
   packages: write
 
+concurrency:
+  group: crossview-github-pages
+  cancel-in-progress: false
+
 jobs:
   validate-version:
     runs-on: ubuntu-latest
@@ -131,6 +135,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Set up Node.js for the landing page
+        if: github.event.inputs.update_github_pages == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install landing page dependencies
+        if: github.event.inputs.update_github_pages == 'true'
+        run: npm ci
+
       - name: Configure Git
         run: |
           git config user.name "github-actions[bot]"
@@ -215,6 +230,7 @@ jobs:
         run: |
           mkdir -p gh-pages/charts
           mkdir -p gh-pages/images/logos
+          mkdir -p gh-pages/assets
 
       - name: Copy new chart package and logo
         if: github.event.inputs.update_github_pages == 'true'
@@ -405,6 +421,10 @@ jobs:
           </html>
           EOF
 
+      - name: Publish Crossview landing page
+        if: github.event.inputs.update_github_pages == 'true'
+        run: bash scripts/sync-github-pages-landing.sh gh-pages
+
       - name: Create Artifact Hub repository metadata
         if: github.event.inputs.update_github_pages == 'true'
         run: |
@@ -419,10 +439,10 @@ jobs:
         if: github.event.inputs.update_github_pages == 'true'
         run: |
           cd gh-pages
-          find . -type f ! -name 'index.yaml' ! -name 'index.html' ! -name 'artifacthub-repo.yml' ! -name '*.tgz' ! -name 'README.md' ! -name '*.svg' ! -path './charts/*' ! -path './images/*' ! -path './.git/*' -delete 2>/dev/null || true
-          find . -type d ! -name '.git' ! -name 'charts' ! -name 'images' ! -name '.' -empty -delete 2>/dev/null || true
+          find . -type f ! -name 'index.yaml' ! -name 'index.html' ! -name 'getting-started.html' ! -name 'artifacthub-repo.yml' ! -name '*.tgz' ! -name 'README.md' ! -name '*.svg' ! -path './charts/*' ! -path './images/*' ! -path './assets/*' ! -path './.git/*' -delete 2>/dev/null || true
+          find . -type d ! -name '.git' ! -name 'charts' ! -name 'images' ! -name 'assets' ! -name '.' -empty -delete 2>/dev/null || true
           rm -rf dist build config logs node_modules src public .github 2>/dev/null || true
-          mkdir -p charts images
+          mkdir -p charts images assets
 
       - name: Commit and push to gh-pages
         if: github.event.inputs.update_github_pages == 'true'

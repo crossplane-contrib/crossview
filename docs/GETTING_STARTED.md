@@ -19,16 +19,23 @@ Crossview provides a visual interface for:
 The easiest way to deploy Crossview is using Helm:
 
 ```bash
-# Add the Helm repository
+set -e
+ADMIN_PASSWORD="$(openssl rand -hex 24)"
+DB_PASSWORD="$(openssl rand -hex 24)"
+SESSION_SECRET="$(openssl rand -hex 32)"
+
 helm repo add crossview https://crossplane-contrib.github.io/crossview
 helm repo update
 
-# Install Crossview
 helm install crossview crossview/crossview \
   --namespace crossview \
   --create-namespace \
-  --set secrets.dbPassword=your-secure-password \
-  --set secrets.sessionSecret=$(openssl rand -base64 32)
+  --set-string secrets.adminUsername=admin \
+  --set-string secrets.adminPassword="$ADMIN_PASSWORD" \
+  --set-string secrets.dbPassword="$DB_PASSWORD" \
+  --set-string secrets.sessionSecret="$SESSION_SECRET"
+
+printf '\nCrossview username: admin\nCrossview password: %s\n' "$ADMIN_PASSWORD"
 ```
 
 See [Helm Deployment Guide](HELM_DEPLOYMENT.md) for detailed instructions.
@@ -78,9 +85,9 @@ docker run -p 3001:3001 \
    - If using Ingress: Access via your configured domain
    - Default port: 3001
 
-2. **Create Admin User**
-   - First-time setup will prompt you to create an admin account
-   - Or use the provided script: `scripts/make-admin.js`
+2. **Sign in**
+   - For the Helm command above, use the username and generated password printed by the install step.
+   - For other authentication modes, follow the registration or SSO setup for that mode.
 
 3. **Connect to Kubernetes**
    - When running in-cluster: Automatically uses service account

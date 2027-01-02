@@ -1,0 +1,66 @@
+name: Deploy GitHub Pages site
+
+on:
+  push:
+    branches: [main, pre-release]
+    paths:
+      - 'public/landing/**'
+      - 'public/favicon.ico'
+      - 'public/images/dashboard.png'
+      - 'public/images/global-search.png'
+      - 'public/images/composition-resources.png'
+      - 'public/images/logos/logo-white.png'
+      - 'docs/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/render-landing-docs.js'
+      - 'scripts/sync-github-pages-landing.sh'
+      - '.github/workflows/deploy-landing-page.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crossview-github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'crossplane-contrib/crossview'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check out GitHub Pages branch
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: gh-pages
+          fetch-depth: 0
+
+      - name: Copy landing page and assets
+        run: bash scripts/sync-github-pages-landing.sh gh-pages
+
+      - name: Commit and push website
+        run: |
+          cd gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html getting-started.html assets
+          if git diff --cached --quiet; then
+            echo "GitHub Pages site is already up to date"
+          else
+            git commit -m "Deploy Crossview landing page"
+            git push origin HEAD:gh-pages
+          fi

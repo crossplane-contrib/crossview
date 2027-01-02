@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#18181b">
+    <meta name="description" content="Crossview guides for installation, configuration, Crossplane resources, and the API.">
+    <link rel="icon" href="assets/favicon.ico" sizes="any">
+    <title>Crossview documentation</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --page: #18181b;
+        --surface: #1a1a1d;
+        --surface-raised: #27272a;
+        --ink: #e5e5e5;
+        --muted: #b3b3b3;
+        --line: rgba(255, 255, 255, .1);
+        --blue: #3a86ff;
+        --cyan: #00c2ff;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--ink);
+        background: var(--page);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; background: var(--page); line-height: 1.65; }
+      a { color: #60a5fa; }
+      .wrap { width: min(100% - 48px, 1240px); margin-inline: auto; }
+      body > header { position: sticky; z-index: 2; top: 0; border-bottom: 1px solid var(--line); background: rgba(24, 24, 27, .9); backdrop-filter: blur(16px); }
+      header nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 1.1rem; font-weight: 750; text-decoration: none; }
+      .brand img { width: 19px; height: 34px; object-fit: contain; }
+      .nav-links { display: flex; align-items: center; gap: 24px; color: var(--muted); font-size: .9rem; }
+      .nav-links a { color: inherit; text-decoration: none; }
+      .nav-links a:hover { color: var(--ink); }
+      .button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; padding: 0 15px; border-radius: 9px; color: #fff; background: var(--blue); font-size: .88rem; font-weight: 700; text-decoration: none; }
+      .button:hover { background: #60a5fa; }
+      main { display: grid; grid-template-columns: 230px minmax(0, 1fr); align-items: start; gap: 52px; padding: 42px 0 86px; }
+      .toc { position: sticky; top: 96px; min-width: 0; max-height: calc(100vh - 120px); overflow-y: auto; }
+      .toc-heading { margin: 0 0 12px; color: var(--muted); font-size: .74rem; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
+      .toc ol { margin: 0; padding: 0; list-style: none; }
+      .toc-group { margin: 17px 0 0; }
+      .toc-group:first-child { margin-top: 0; }
+      .toc-group > span { display: block; margin: 0 0 4px; color: var(--ink); font-size: .78rem; font-weight: 700; }
+      .toc-group ol { border-left: 1px solid var(--line); }
+      .toc a { display: block; margin-left: -1px; padding: 6px 12px; border-left: 2px solid transparent; color: var(--muted); font-size: .86rem; text-decoration: none; }
+      .toc a:hover, .toc a:focus-visible { border-left-color: var(--blue); color: var(--ink); }
+      .doc-content { min-width: 0; }
+      .intro { max-width: 800px; margin-bottom: 34px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+      .eyebrow { margin: 0 0 12px; color: var(--cyan); font-size: .76rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+      h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -.025em; }
+      h1 { margin: 0; font-size: clamp(2.3rem, 5vw, 3.5rem); }
+      .intro > p:last-child { max-width: 700px; margin: 15px 0 0; color: var(--muted); font-size: 1.05rem; }
+      .markdown-section { padding: 34px 0 42px; border-bottom: 1px solid var(--line); scroll-margin-top: 94px; }
+      .markdown-body { min-width: 0; overflow-wrap: anywhere; }
+      .markdown-body h2, .markdown-body h3, .markdown-body h4 { margin: 1.8em 0 .6em; }
+      .markdown-body h2:first-child, .markdown-body h3:first-child { margin-top: 0; }
+      .markdown-body h2 { font-size: 1.65rem; }
+      .markdown-body h3 { font-size: 1.25rem; }
+      .markdown-body h4 { font-size: 1.05rem; }
+      .markdown-body p, .markdown-body ul, .markdown-body ol { color: #d4d4d8; }
+      .markdown-body li + li { margin-top: .35em; }
+      .markdown-body img { display: block; max-width: min(100%, 900px); height: auto; margin: 22px auto; border: 1px solid var(--line); border-radius: 10px; }
+      .markdown-body code { padding: .15em .35em; border-radius: 5px; color: #93c5fd; background: var(--surface-raised); font: .88em ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .markdown-body pre { max-width: 100%; overflow-x: auto; padding: 17px 19px; border: 1px solid var(--line); border-radius: 10px; background: #131315; }
+      .markdown-body pre code { padding: 0; color: #e5e5e5; background: transparent; font-size: .84rem; line-height: 1.7; }
+      .markdown-body blockquote { margin: 22px 0; padding: 2px 18px; border-left: 3px solid var(--blue); color: var(--muted); background: rgba(58, 134, 255, .06); }
+      .markdown-body table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+      .markdown-body th, .markdown-body td { padding: 9px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+      .markdown-body th { color: var(--ink); background: var(--surface-raised); }
+      .markdown-body td { color: #d4d4d8; }
+      .markdown-body hr { margin: 30px 0; border: 0; border-top: 1px solid var(--line); }
+      footer { padding: 22px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .84rem; }
+      footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+      footer a { color: var(--ink); text-decoration: none; }
+      @media (max-width: 720px) {
+        .wrap { width: min(100% - 32px, 1000px); }
+        header nav { min-height: 64px; }
+        .nav-links { gap: 12px; font-size: .82rem; }
+        .button { min-height: 38px; padding-inline: 11px; font-size: .8rem; }
+        main { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-top: 30px; }
+        .toc { position: static; max-height: none; overflow: visible; }
+        .toc ol { display: flex; flex-wrap: wrap; gap: 7px 12px; }
+        .toc-group { margin: 0; }
+        .toc-group > span { margin: 0 0 6px; }
+        .toc-group ol { gap: 5px; border: 0; }
+        .toc a { margin: 0; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: .78rem; }
+        .toc a:hover, .toc a:focus-visible { border-color: var(--blue); }
+        footer .wrap { align-items: flex-start; flex-direction: column; }
+      }
+      @media (max-width: 420px) {
+        .nav-links a:first-child { display: none; }
+        .markdown-body pre { padding: 14px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap" aria-label="Main navigation">
+        <a class="brand" href="index.html"><img src="assets/logo-white.png" alt="">Crossview</a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="#documentation">Documentation</a>
+        </div>
+        <a class="button" href="#doc-getting-started">Get started</a>
+      </nav>
+    </header>
+    <main class="wrap" id="documentation">
+      <nav class="toc" aria-label="Documentation table of contents">
+        <p class="toc-heading">Documentation</p>
+        <ol>
+          <li><a href="#overview">Overview</a></li>
+          <!-- DOCS_NAV -->
+        </ol>
+      </nav>
+      <article class="doc-content">
+        <header class="intro" id="overview">
+          <p class="eyebrow">Crossview guides</p>
+          <h1>Documentation</h1>
+          <p>Browse installation, configuration, feature, troubleshooting, and API guides. The content below is rendered from the project documentation.</p>
+        </header>
+        <div class="rendered-docs">
+          <!-- DOCS_CONTENT -->
+        </div>
+      </article>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a href="index.html">← Back to Crossview</a>
+        <span>Open source · Built for Crossplane</span>
+      </div>
+    </footer>
+  </body>
+</html>
