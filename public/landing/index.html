@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f8fc">
+    <meta name="description" content="Crossview makes Crossplane easier to understand. Explore resources, trace compositions, and monitor health across Kubernetes clusters.">
+    <meta property="og:title" content="Crossview — See your Crossplane platform clearly">
+    <meta property="og:description" content="An open-source dashboard for exploring Crossplane resources and their relationships across Kubernetes clusters.">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="assets/favicon.ico" sizes="any">
+    <title>Crossview — See your Crossplane platform clearly</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --page: #18181b;
+        --surface: #1a1a1d;
+        --surface-muted: #2d2d2d;
+        --surface-raised: #27272a;
+        --ink: #e5e5e5;
+        --muted: #b3b3b3;
+        --line: rgba(255, 255, 255, .1);
+        --blue: #3a86ff;
+        --blue-hover: #60a5fa;
+        --mint: #00c2ff;
+        --shadow: 0 24px 70px rgba(0, 0, 0, .4);
+        --max-width: 1160px;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--page);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: inherit; }
+      .wrap { width: min(var(--max-width), calc(100% - 48px)); margin-inline: auto; }
+      .site-header {
+        position: sticky;
+        z-index: 10;
+        top: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+        background: color-mix(in srgb, var(--page) 88%, transparent);
+        backdrop-filter: blur(16px);
+      }
+      .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+      .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 750; letter-spacing: -.04em; font-size: 1.2rem; }
+      .brand img { width: 22px; height: 38px; object-fit: contain; }
+      .nav-links { display: flex; align-items: center; gap: 30px; color: var(--muted); font-size: .91rem; }
+      .nav-links a { text-decoration: none; transition: color .18s ease; }
+      .nav-links a:hover { color: var(--ink); }
+      .button {
+        min-height: 46px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 0 18px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        color: #fff;
+        background: var(--blue);
+        font-weight: 650;
+        font-size: .92rem;
+        text-decoration: none;
+        box-shadow: 0 5px 14px rgba(58, 134, 255, .2);
+        transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+      }
+      .button:hover { color: #fff; background: var(--blue-hover); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(58, 134, 255, .25); }
+      .button.secondary { border-color: var(--line); color: var(--ink); background: var(--surface); box-shadow: none; }
+      .button.secondary:hover { border-color: var(--blue-hover); background: var(--surface-muted); }
+      .button svg { width: 17px; height: 17px; }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 86px 0 76px;
+        background:
+          radial-gradient(ellipse at 78% 12%, rgba(0, 194, 255, .12), transparent 32%),
+          radial-gradient(ellipse at 17% 0%, rgba(58, 134, 255, .12), transparent 34%);
+      }
+      .hero::before {
+        position: absolute;
+        inset: 0;
+        content: "";
+        pointer-events: none;
+        opacity: .32;
+        background-image: radial-gradient(rgba(255, 255, 255, .22) 0.65px, transparent 0.65px);
+        background-size: 22px 22px;
+        mask-image: linear-gradient(to bottom, #000, transparent 65%);
+      }
+      .hero-grid { position: relative; display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 54px; }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 22px;
+        color: #00c2ff;
+        font-size: .75rem;
+        font-weight: 750;
+        letter-spacing: .11em;
+        text-transform: uppercase;
+      }
+      .eyebrow::before { width: 8px; height: 8px; border-radius: 50%; background: #00c2ff; content: ""; box-shadow: 0 0 0 4px rgba(0, 194, 255, .15); }
+      h1 { max-width: 590px; margin: 0; font-size: clamp(2.8rem, 5vw, 4.55rem); line-height: 1.04; letter-spacing: -.065em; font-weight: 760; }
+      .hero-copy { max-width: 500px; margin: 23px 0 28px; color: var(--muted); font-size: 1.11rem; line-height: 1.75; }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+      .trust-list { display: flex; flex-wrap: wrap; gap: 18px; margin: 28px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: .82rem; }
+      .trust-list li { display: inline-flex; align-items: center; gap: 7px; }
+      .trust-list svg { width: 15px; color: #10b981; }
+
+      .product-window {
+        overflow: hidden;
+        margin: 0;
+        padding: 8px;
+        border: 1px solid rgba(255, 255, 255, .15);
+        border-radius: 18px;
+        background: #131315;
+        box-shadow: 0 32px 85px rgba(0, 0, 0, .4), 0 0 0 8px rgba(255, 255, 255, .08);
+        transform: perspective(1200px) rotateY(-4deg) rotateX(1deg);
+      }
+      .product-window img { display: block; width: 100%; height: auto; border-radius: 10px; }
+
+      .section { padding: 94px 0; }
+      .section-heading { max-width: 680px; margin: 0 auto 44px; text-align: center; }
+      .section-heading .eyebrow { margin-bottom: 13px; }
+      h2 { margin: 0; font-size: clamp(2rem, 3.2vw, 2.8rem); line-height: 1.15; letter-spacing: -.05em; }
+      .section-heading p { margin: 16px auto 0; max-width: 580px; color: var(--muted); font-size: 1rem; }
+      .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .feature-card { min-height: 224px; padding: 25px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 6px 20px rgba(0, 0, 0, .2); }
+      .feature-icon { width: 42px; height: 42px; display: grid; place-items: center; margin-bottom: 19px; border-radius: 11px; color: #60a5fa; background: rgba(0, 194, 255, .12); }
+      .feature-icon svg { width: 21px; height: 21px; }
+      .feature-card h3 { margin: 0 0 8px; font-size: 1.08rem; letter-spacing: -.02em; }
+      .feature-card p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.7; }
+      .resource-types { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 32px; }
+      .resource-types span { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--surface); font-size: .78rem; font-weight: 600; }
+
+      .showcase { padding: 22px 0 98px; }
+      .showcase-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 50px; }
+      .showcase-grid + .showcase-grid { margin-top: 58px; }
+      .showcase-grid.reverse .showcase-copy { order: 2; }
+      .showcase-grid.reverse .showcase-image { order: 1; }
+      .showcase-copy .eyebrow { margin-bottom: 12px; }
+      .showcase-copy h2 { max-width: 480px; font-size: clamp(1.8rem, 3vw, 2.4rem); }
+      .showcase-copy p { color: var(--muted); }
+      .showcase-image { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #131315; box-shadow: var(--shadow); }
+      .showcase-image img { width: 100%; height: auto; display: block; }
+      .text-link { display: inline-flex; align-items: center; gap: 8px; color: var(--blue); font-size: .9rem; font-weight: 650; text-decoration: none; }
+      .text-link:hover { color: var(--blue-hover); }
+      .text-link svg { width: 16px; }
+
+      .install { padding: 28px 0 96px; }
+      .install-card { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 44px; padding: clamp(25px, 5vw, 54px); border: 1px solid var(--line); border-radius: 20px; color: var(--ink); background: linear-gradient(135deg, #1a1a1d, #131315 72%); box-shadow: 0 26px 65px rgba(0, 0, 0, .4); }
+      .install-card .eyebrow { color: #00c2ff; }
+      .install-card h2 { font-size: clamp(1.9rem, 3vw, 2.5rem); }
+      .install-card p { color: #b3b3b3; font-size: .94rem; }
+      .install-card .text-link { color: #60a5fa; }
+      .command { min-width: 0; overflow: hidden; border: 1px solid #404040; border-radius: 12px; background: #131315; }
+      .command-bar { min-height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; border-bottom: 1px solid #404040; color: #b3b3b3; font-size: .75rem; }
+      .copy-button { padding: 5px 10px; border: 1px solid #404040; border-radius: 6px; color: #e5e5e5; background: #27272a; font: inherit; cursor: pointer; }
+      .copy-button:hover { background: #353535; }
+      pre { margin: 0; overflow-x: auto; padding: 18px; color: #e5e5e5; font: .76rem/1.8 ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .install-note { margin-top: 13px; color: #b3b3b3; font-size: .76rem; }
+      .install-note a { color: #60a5fa; }
+
+      .closing { padding: 0 0 88px; }
+      .closing-card { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 30px 34px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+      .closing-card h2 { font-size: 1.45rem; }
+      .closing-card p { margin: 6px 0 0; color: var(--muted); font-size: .9rem; }
+      footer { border-top: 1px solid var(--line); }
+      .footer-inner { min-height: 92px; display: flex; align-items: center; justify-content: space-between; gap: 20px; color: var(--muted); font-size: .82rem; }
+      .footer-links { display: flex; flex-wrap: wrap; gap: 20px; }
+      .footer-links a { text-decoration: none; }
+      .footer-links a:hover { color: var(--ink); }
+
+      @media (max-width: 900px) {
+        .hero { padding-top: 62px; }
+        .hero-grid { grid-template-columns: 1fr; gap: 42px; }
+        .hero-copy { max-width: 650px; }
+        .product-window { max-width: 720px; width: 100%; margin-inline: auto; transform: none; }
+        .feature-grid { grid-template-columns: 1fr 1fr; }
+        .showcase-grid { gap: 30px; }
+        .install-card { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      }
+      @media (max-width: 640px) {
+        .wrap { width: min(100% - 32px, var(--max-width)); }
+        .nav { min-height: 66px; }
+        .nav-links { display: none; }
+        .nav > .button { min-height: 40px; padding-inline: 12px; font-size: .82rem; }
+        .hero { padding: 58px 0 56px; }
+        h1 { font-size: clamp(2.55rem, 13vw, 3.5rem); }
+        .hero-copy { font-size: 1rem; }
+        .trust-list { gap: 10px 16px; }
+        .section { padding: 70px 0; }
+        .feature-grid { grid-template-columns: 1fr; }
+        .feature-card { min-height: auto; }
+        .showcase { padding-bottom: 70px; }
+        .showcase-grid { grid-template-columns: 1fr; gap: 22px; }
+        .showcase-grid.reverse .showcase-copy, .showcase-grid.reverse .showcase-image { order: initial; }
+        .showcase-grid + .showcase-grid { margin-top: 54px; }
+        .install { padding-bottom: 70px; }
+        .install-card { padding: 24px 18px; }
+        pre { font-size: .67rem; padding: 14px 11px; }
+        .closing-card { align-items: flex-start; flex-direction: column; padding: 24px; }
+        .footer-inner { align-items: flex-start; flex-direction: column; justify-content: center; padding-block: 22px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="nav wrap" aria-label="Main navigation">
+        <a class="brand" href="#top" aria-label="Crossview home">
+          <img src="assets/logo-white.png" alt="">
+          <span>Crossview</span>
+        </a>
+        <div class="nav-links">
+          <a href="#capabilities">Capabilities</a>
+          <a href="#explore">Explore</a>
+          <a href="#install">Install</a>
+          <a href="getting-started.html">Getting started</a>
+        </div>
+        <a class="button" href="https://github.com/crossplane-contrib/crossview" target="_blank" rel="noreferrer">
+          View on GitHub
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+        </a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-grid wrap">
+          <div>
+            <div class="eyebrow">Open source · Built for Crossplane</div>
+            <h1>See your platform, not just your resources.</h1>
+            <p class="hero-copy">Crossview gives platform teams a clear view of Crossplane infrastructure—from compositions and claims to the managed resources running across clusters.</p>
+            <div class="hero-actions">
+              <a class="button" href="getting-started.html">Get started
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+              </a>
+              <a class="button secondary" href="https://github.com/crossplane-contrib/crossview" target="_blank" rel="noreferrer">Explore the project</a>
+            </div>
+            <ul class="trust-list" aria-label="Product highlights">
+              <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>Multi-cluster visibility</li>
+              <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>Read-only insights</li>
+              <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>Open source</li>
+            </ul>
+          </div>
+
+          <figure class="product-window">
+            <img src="assets/dashboard.png" alt="Crossview dashboard with resource totals, readiness, and resources needing attention">
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" id="capabilities">
+        <div class="wrap">
+          <div class="section-heading">
+            <div class="eyebrow">One view, connected resources</div>
+            <h2>Make complex infrastructure easier to understand.</h2>
+            <p>Move from a high-level health signal to the exact resource and relationship you need to investigate.</p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 4h8v7H3zM13 4h8v4h-8zM13 10h8v10h-8zM3 13h8v7H3z"/></svg></div>
+              <h3>Spot health at a glance</h3>
+              <p>See readiness across resource kinds, then drill into individual XRs, claims, and managed resources.</p>
+            </article>
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="m10.5 7.5-4 8m7-8 4 8M8 19h8"/></svg></div>
+              <h3>Trace how things fit</h3>
+              <p>Follow the path from XRD and Composition through composite resources to the infrastructure they create.</p>
+            </article>
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 10h6m-3-3v6"/></svg></div>
+              <h3>Find the signal quickly</h3>
+              <p>Search and filter resources by name, kind, namespace, and labels across the data you have access to.</p>
+            </article>
+          </div>
+          <div class="resource-types" aria-label="Supported resource types">
+            <span>Composite resources</span><span>Claims</span><span>Managed resources</span><span>Compositions</span><span>XRDs</span><span>Providers</span><span>Functions</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="showcase" id="explore">
+        <div class="wrap">
+          <div class="showcase-grid">
+            <div class="showcase-copy">
+              <div class="eyebrow">Follow the relationships</div>
+              <h2>Understand what a composition actually builds.</h2>
+              <p>Explore connected Crossplane resources in context. Move from a composite resource to its claim, composition, and managed resources without losing the bigger picture.</p>
+              <a class="text-link" href="https://github.com/crossplane-contrib/crossview/blob/main/README.md#graph" target="_blank" rel="noreferrer">Explore the resource graph
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+              </a>
+            </div>
+            <div class="showcase-image"><img src="assets/composition-resources.png" alt="Crossview showing a composite resource and its connected claim and managed resources" loading="lazy"></div>
+          </div>
+          <div class="showcase-grid reverse">
+            <div class="showcase-copy">
+              <div class="eyebrow">Search across your platform</div>
+              <h2>Get from question to resource in a few keystrokes.</h2>
+              <p>Use familiar Kubernetes names, kinds, namespaces, and labels to find the resource you need to inspect.</p>
+              <a class="text-link" href="https://github.com/crossplane-contrib/crossview/blob/main/README.md#features" target="_blank" rel="noreferrer">See all capabilities
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+              </a>
+            </div>
+            <div class="showcase-image"><img src="assets/global-search.png" alt="Crossview global search interface for Kubernetes resources" loading="lazy"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="install" id="install">
+        <div class="install-card wrap">
+          <div>
+            <div class="eyebrow">Get started with Helm</div>
+            <h2>Your Crossplane platform, in view.</h2>
+            <p>Install Crossview into your Kubernetes cluster and connect with the access you already use.</p>
+            <a class="text-link" href="getting-started.html#install">Read the installation guide
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </a>
+          </div>
+          <div>
+            <div class="command">
+              <div class="command-bar"><span>Terminal · Helm</span><button class="copy-button" type="button">Copy</button></div>
+              <pre><code id="install-command">set -e
+ADMIN_PASSWORD="$(openssl rand -hex 24)"
+DB_PASSWORD="$(openssl rand -hex 24)"
+SESSION_SECRET="$(openssl rand -hex 32)"
+
+helm repo add crossview https://crossplane-contrib.github.io/crossview
+helm repo update
+helm install crossview crossview/crossview \
+  --namespace crossview --create-namespace \
+  --set-string secrets.adminUsername=admin \
+  --set-string secrets.adminPassword="$ADMIN_PASSWORD" \
+  --set-string secrets.dbPassword="$DB_PASSWORD" \
+  --set-string secrets.sessionSecret="$SESSION_SECRET"
+
+printf '\nCrossview username: admin\nCrossview password: %s\n' "$ADMIN_PASSWORD"</code></pre>
+            </div>
+            <p class="install-note">This prints the generated admin password after installation. For complete instructions and production secret management, see <a href="getting-started.html#install">Getting started</a>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="closing">
+        <div class="closing-card wrap">
+          <div><h2>Built in the open, for the Crossplane community.</h2><p>Explore the code, join the conversation, or help shape what comes next.</p></div>
+          <a class="button" href="https://github.com/crossplane-contrib/crossview" target="_blank" rel="noreferrer">Visit the GitHub project</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner wrap">
+        <a class="brand" href="#top"><img src="assets/logo-white.png" alt="" style="width:15px;height:26px"><span>Crossview</span></a>
+        <div class="footer-links">
+          <a href="https://github.com/crossplane-contrib/crossview">GitHub</a>
+          <a href="getting-started.html#install-docs">Documentation</a>
+          <a href="index.yaml">Helm repository index</a>
+          <a href="https://github.com/crossplane-contrib/crossview/blob/main/LICENSE">Apache-2.0</a>
+        </div>
+        <span>Made for Crossplane platform teams.</span>
+      </div>
+    </footer>
+    <script>
+      const copyButton = document.querySelector('.copy-button');
+      copyButton.addEventListener('click', async () => {
+        const originalLabel = copyButton.textContent;
+        try {
+          await navigator.clipboard.writeText(document.querySelector('#install-command').textContent);
+          copyButton.textContent = 'Copied';
+        } catch {
+          copyButton.textContent = 'Select command';
+        }
+        window.setTimeout(() => { copyButton.textContent = originalLabel; }, 1800);
+      });
+    </script>
+  </body>
+</html>

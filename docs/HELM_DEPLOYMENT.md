@@ -15,28 +15,42 @@ Deploy Crossview using Helm for the easiest and most flexible installation.
 The OCI reference ends with the chart name from `Chart.yaml` (`crossview`), so the full path is `crossview-chart/crossview` on GHCR—not a separate product rename.
 
 ```bash
-# Install directly from GHCR OCI registry (recommended - no repo add needed)
+set -e
+ADMIN_PASSWORD="$(openssl rand -hex 24)"
+DB_PASSWORD="$(openssl rand -hex 24)"
+SESSION_SECRET="$(openssl rand -hex 32)"
+
 helm install crossview oci://ghcr.io/crossplane-contrib/crossview-chart/crossview \
-  --version v1.6.0 \
   --namespace crossview \
   --create-namespace \
-  --set secrets.dbPassword=your-secure-password \
-  --set secrets.sessionSecret=$(openssl rand -base64 32)
+  --set-string secrets.adminUsername=admin \
+  --set-string secrets.adminPassword="$ADMIN_PASSWORD" \
+  --set-string secrets.dbPassword="$DB_PASSWORD" \
+  --set-string secrets.sessionSecret="$SESSION_SECRET"
+
+printf '\nCrossview username: admin\nCrossview password: %s\n' "$ADMIN_PASSWORD"
 ```
 
 ### Option 2: Install from Helm Repository
 
 ```bash
-# Add the Helm repository
+set -e
+ADMIN_PASSWORD="$(openssl rand -hex 24)"
+DB_PASSWORD="$(openssl rand -hex 24)"
+SESSION_SECRET="$(openssl rand -hex 32)"
+
 helm repo add crossview https://crossplane-contrib.github.io/crossview
 helm repo update
 
-# Install Crossview
 helm install crossview crossview/crossview \
   --namespace crossview \
   --create-namespace \
-  --set secrets.dbPassword=your-secure-password \
-  --set secrets.sessionSecret=$(openssl rand -base64 32)
+  --set-string secrets.adminUsername=admin \
+  --set-string secrets.adminPassword="$ADMIN_PASSWORD" \
+  --set-string secrets.dbPassword="$DB_PASSWORD" \
+  --set-string secrets.sessionSecret="$SESSION_SECRET"
+
+printf '\nCrossview username: admin\nCrossview password: %s\n' "$ADMIN_PASSWORD"
 ```
 
 ## Installation Options
@@ -44,47 +58,84 @@ helm install crossview crossview/crossview \
 ### Basic Installation
 
 ```bash
+set -e
+ADMIN_PASSWORD="$(openssl rand -hex 24)"
+DB_PASSWORD="$(openssl rand -hex 24)"
+SESSION_SECRET="$(openssl rand -hex 32)"
+
 helm install crossview crossview/crossview \
   --namespace crossview \
   --create-namespace \
-  --set secrets.dbPassword=your-password \
-  --set secrets.sessionSecret=$(openssl rand -base64 32)
+  --set-string secrets.adminUsername=admin \
+  --set-string secrets.adminPassword="$ADMIN_PASSWORD" \
+  --set-string secrets.dbPassword="$DB_PASSWORD" \
+  --set-string secrets.sessionSecret="$SESSION_SECRET"
+
+printf '\nCrossview username: admin\nCrossview password: %s\n' "$ADMIN_PASSWORD"
 ```
 
 ### With Custom Image Tag
 
 ```bash
+set -e
+ADMIN_PASSWORD="$(openssl rand -hex 24)"
+DB_PASSWORD="$(openssl rand -hex 24)"
+SESSION_SECRET="$(openssl rand -hex 32)"
+
 helm install crossview crossview/crossview \
   --namespace crossview \
   --create-namespace \
   --set image.tag=v1.5.0 \
-  --set secrets.dbPassword=your-password \
-  --set secrets.sessionSecret=$(openssl rand -base64 32)
+  --set-string secrets.adminUsername=admin \
+  --set-string secrets.adminPassword="$ADMIN_PASSWORD" \
+  --set-string secrets.dbPassword="$DB_PASSWORD" \
+  --set-string secrets.sessionSecret="$SESSION_SECRET"
+
+printf '\nCrossview username: admin\nCrossview password: %s\n' "$ADMIN_PASSWORD"
 ```
 
 ### With Ingress
 
 ```bash
+set -e
+ADMIN_PASSWORD="$(openssl rand -hex 24)"
+DB_PASSWORD="$(openssl rand -hex 24)"
+SESSION_SECRET="$(openssl rand -hex 32)"
+
 helm install crossview crossview/crossview \
   --namespace crossview \
   --create-namespace \
   --set ingress.enabled=true \
   --set ingress.hosts[0].host=crossview.example.com \
-  --set secrets.dbPassword=your-password \
-  --set secrets.sessionSecret=$(openssl rand -base64 32)
+  --set-string secrets.adminUsername=admin \
+  --set-string secrets.adminPassword="$ADMIN_PASSWORD" \
+  --set-string secrets.dbPassword="$DB_PASSWORD" \
+  --set-string secrets.sessionSecret="$SESSION_SECRET"
+
+printf '\nCrossview username: admin\nCrossview password: %s\n' "$ADMIN_PASSWORD"
 ```
 
 ### With External Database
 
 ```bash
+set -e
+ADMIN_PASSWORD="$(openssl rand -hex 24)"
+# Set this to the password configured for the external PostgreSQL user.
+DB_PASSWORD="your-external-db-password"
+SESSION_SECRET="$(openssl rand -hex 32)"
+
 helm install crossview crossview/crossview \
   --namespace crossview \
   --create-namespace \
   --set database.enabled=false \
   --set config.database.host=your-db-host \
   --set config.database.port=5432 \
-  --set secrets.dbPassword=your-password \
-  --set secrets.sessionSecret=$(openssl rand -base64 32)
+  --set-string secrets.adminUsername=admin \
+  --set-string secrets.adminPassword="$ADMIN_PASSWORD" \
+  --set-string secrets.dbPassword="$DB_PASSWORD" \
+  --set-string secrets.sessionSecret="$SESSION_SECRET"
+
+printf '\nCrossview username: admin\nCrossview password: %s\n' "$ADMIN_PASSWORD"
 ```
 
 ### With OIDC SSO only (no database)
@@ -165,19 +216,28 @@ No database or session secret is required. The proxy must set the configured hea
 ### High Availability
 
 ```bash
+set -e
+ADMIN_PASSWORD="$(openssl rand -hex 24)"
+DB_PASSWORD="$(openssl rand -hex 24)"
+SESSION_SECRET="$(openssl rand -hex 32)"
+
 helm install crossview crossview/crossview \
   --namespace crossview \
   --create-namespace \
   --set app.replicas=3 \
-  --set secrets.dbPassword=your-password \
-  --set secrets.sessionSecret=$(openssl rand -base64 32)
+  --set-string secrets.adminUsername=admin \
+  --set-string secrets.adminPassword="$ADMIN_PASSWORD" \
+  --set-string secrets.dbPassword="$DB_PASSWORD" \
+  --set-string secrets.sessionSecret="$SESSION_SECRET"
+
+printf '\nCrossview username: admin\nCrossview password: %s\n' "$ADMIN_PASSWORD"
 ```
 
 ## Configuration Values
 
 ### Required Values
 
-- For **session** auth (default): `secrets.dbPassword` and `secrets.sessionSecret` (generate with `openssl rand -base64 32`)
+- For **session** auth (default): set `secrets.adminPassword`, `secrets.dbPassword`, and `secrets.sessionSecret` to unique values. The quick-install examples generate these locally; do not rely on the chart's development defaults.
 - For **header** or **none** auth: set `config.server.auth.mode` to `header` or `none`; you can set `database.enabled: false` and omit secrets
 
 ### Common Values
@@ -212,8 +272,10 @@ ingress:
           pathType: Prefix
 
 secrets:
-  dbPassword: your-password
-  sessionSecret: your-session-secret
+  adminUsername: admin
+  adminPassword: replace-with-a-unique-password
+  dbPassword: replace-with-a-unique-password
+  sessionSecret: replace-with-a-random-secret
 ```
 
 Install with values file:
